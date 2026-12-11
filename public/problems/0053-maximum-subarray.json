@@ -1,0 +1,66 @@
+{
+  "title": "Maximum Subarray",
+  "problem_id": "53",
+  "frontend_id": "53",
+  "difficulty": "Medium",
+  "problem_slug": "maximum-subarray",
+  "topics": [
+    "Array",
+    "Divide and Conquer",
+    "Dynamic Programming"
+  ],
+  "description": "Given an integer array nums, find the subarray with the largest sum, and return its sum.\nExample 1:\nExample 2:\nExample 3:\nConstraints:\nFollow up: If you have figured out the O(n) solution, try coding another solution using the divide and conquer approach, which is more subtle.",
+  "examples": [
+    {
+      "example_num": 1,
+      "example_text": "Input: nums = [-2,1,-3,4,-1,2,1,-5,4]\nOutput: 6\nExplanation: The subarray [4,-1,2,1] has the largest sum 6.",
+      "images": []
+    },
+    {
+      "example_num": 2,
+      "example_text": "Input: nums = [1]\nOutput: 1\nExplanation: The subarray [1] has the largest sum 1.",
+      "images": []
+    },
+    {
+      "example_num": 3,
+      "example_text": "Input: nums = [5,4,-1,7,8]\nOutput: 23\nExplanation: The subarray [5,4,-1,7,8] has the largest sum 23.",
+      "images": []
+    }
+  ],
+  "constraints": [
+    "1 <= nums.length <= 105",
+    "-104 <= nums[i] <= 104"
+  ],
+  "follow_ups": [
+    "If you have figured out the O(n) solution, try coding another solution using the divide and conquer approach, which is more subtle."
+  ],
+  "hints": [],
+  "code_snippets": {
+    "cpp": "class Solution {\npublic:\n    int maxSubArray(vector<int>& nums) {\n        \n    }\n};",
+    "java": "class Solution {\n    public int maxSubArray(int[] nums) {\n        \n    }\n}",
+    "python": "class Solution(object):\n    def maxSubArray(self, nums):\n        \"\"\"\n        :type nums: List[int]\n        :rtype: int\n        \"\"\"\n        ",
+    "python3": "class Solution:\n    def maxSubArray(self, nums: List[int]) -> int:\n        # Initialize both current and global best sums to the first element\n        curr_sum = max_sum = nums[0]\n        # Iterate from the second element onward -> O(N) time, O(1) space\n        for num in nums[1:]:\n            # Either start a new subarray at num or extend the existing one\n            curr_sum = max(num, curr_sum + num)\n            # Update global maximum subarray sum seen so far\n            max_sum = max(max_sum, curr_sum)\n        return max_sum",
+    "c": "int maxSubArray(int* nums, int numsSize) {\n    \n}",
+    "csharp": "public class Solution {\n    public int MaxSubArray(int[] nums) {\n        \n    }\n}",
+    "javascript": "/**\n * @param {number[]} nums\n * @return {number}\n */\nvar maxSubArray = function(nums) {\n    \n};",
+    "typescript": "function maxSubArray(nums: number[]): number {\n    \n};",
+    "php": "class Solution {\n\n    /**\n     * @param Integer[] $nums\n     * @return Integer\n     */\n    function maxSubArray($nums) {\n        \n    }\n}",
+    "swift": "class Solution {\n    func maxSubArray(_ nums: [Int]) -> Int {\n        \n    }\n}",
+    "kotlin": "class Solution {\n    fun maxSubArray(nums: IntArray): Int {\n        \n    }\n}",
+    "dart": "class Solution {\n  int maxSubArray(List<int> nums) {\n    \n  }\n}",
+    "golang": "func maxSubArray(nums []int) int {\n    \n}",
+    "ruby": "# @param {Integer[]} nums\n# @return {Integer}\ndef max_sub_array(nums)\n    \nend",
+    "scala": "object Solution {\n    def maxSubArray(nums: Array[Int]): Int = {\n        \n    }\n}",
+    "rust": "impl Solution {\n    pub fn max_sub_array(nums: Vec<i32>) -> i32 {\n        \n    }\n}",
+    "racket": "(define/contract (max-sub-array nums)\n  (-> (listof exact-integer?) exact-integer?)\n  )",
+    "erlang": "-spec max_sub_array(Nums :: [integer()]) -> integer().\nmax_sub_array(Nums) ->\n  .",
+    "elixir": "defmodule Solution do\n  @spec max_sub_array(nums :: [integer]) :: integer\n  def max_sub_array(nums) do\n    \n  end\nend"
+  },
+  "concept_explanation": {
+    "concept": "Kadane's Algorithm (Running Subarray Sum)",
+    "time_complexity": "O(N)",
+    "space_complexity": "O(1)",
+    "intuition": "If the running subarray sum drops below 0, carrying it forward only hurts future sums. At each element, choose between starting fresh at nums[i] or extending curr_sum + nums[i]."
+  },
+  "module_topic": "Lists & Hash Maps"
+}

@@ -1,0 +1,362 @@
+{
+  "modules": [
+    {
+      "id": "mod_basics",
+      "title": "Module 1: Python Fundamentals",
+      "description": "Essential Python syntax: variables, print, conditionals, and expressions",
+      "icon": "🌱",
+      "lessons": [
+        {
+          "id": "lesson_1_1",
+          "title": "Hello World & Variables",
+          "category": "Fundamentals",
+          "xp": 20,
+          "concept": {
+            "summary": "Python uses dynamic typing and f-strings for clean variable binding and string interpolation.",
+            "key_takeaways": [
+              "Variables bind references to objects in O(1) time",
+              "F-strings evaluate expressions inline at runtime"
+            ]
+          },
+          "snippet": "# Initialize typed variables for name and age\nname = \"Coder\"\nage = 25\n# Format output cleanly using an f-string\ngreeting = f\"Hello, {name}! You are {age} years old.\"\nprint(greeting)"
+        },
+        {
+          "id": "lesson_1_2",
+          "title": "If / Elif / Else Branching",
+          "category": "Conditionals",
+          "xp": 25,
+          "concept": {
+            "summary": "Conditional branches evaluate top-to-bottom and short-circuit on the first True condition.",
+            "key_takeaways": [
+              "Order conditions from most restrictive to least restrictive",
+              "Evaluation takes O(1) time for simple comparisons"
+            ]
+          },
+          "snippet": "# Evaluate score thresholds from highest to lowest\nscore = 85\n\nif score >= 90:\n    grade = \"A\"\nelif score >= 80:\n    grade = \"B\"\nelse:\n    grade = \"C\"\n\nprint(f\"Final grade: {grade}\")"
+        },
+        {
+          "id": "lesson_1_3",
+          "title": "Ternary Expressions",
+          "category": "Conditionals",
+          "xp": 20,
+          "concept": {
+            "summary": "Inline conditional expressions assign values concisely based on a boolean check.",
+            "key_takeaways": [
+              "Syntax: <true_val> if <condition> else <false_val>",
+              "Useful for setting default bounds or flags in one line"
+            ]
+          },
+          "snippet": "# Assign access status and rate limit inline based on admin flag\nis_admin = True\nstatus = \"granted\" if is_admin else \"denied\"\n\nlimit = 100 if is_admin else 10\nprint(f\"Access: {status}, Rate limit: {limit}\")"
+        }
+      ]
+    },
+    {
+      "id": "mod_collections",
+      "title": "Module 2: Lists, Dicts & Comprehensions",
+      "description": "Mastering dynamic arrays, hash maps, and Pythonic one-liners",
+      "icon": "📦",
+      "lessons": [
+        {
+          "id": "lesson_2_1",
+          "title": "List Manipulation & Slicing",
+          "category": "Lists",
+          "xp": 30,
+          "concept": {
+            "summary": "Python lists are dynamic arrays supporting O(1) amortized appends and O(k) slicing.",
+            "key_takeaways": [
+              "append() adds to the tail in O(1) amortized time",
+              "Slicing [start:stop:step] creates a shallow copy in O(k) time"
+            ]
+          },
+          "snippet": "# Initialize a list and append to the end in O(1) amortized time\nnumbers = [10, 20, 30, 40, 50]\nnumbers.append(60)\n# Slice the first three elements and create a reversed copy in O(n)\nfirst_three = numbers[:3]\nreversed_copy = numbers[::-1]\n\nprint(first_three, reversed_copy)"
+        },
+        {
+          "id": "lesson_2_2",
+          "title": "List Comprehensions",
+          "category": "Comprehensions",
+          "xp": 35,
+          "concept": {
+            "summary": "List comprehensions combine mapping and filtering in a single C-optimized loop.",
+            "key_takeaways": [
+              "Runs in O(n) time and O(n) auxiliary space",
+              "Avoids repeated .append() method lookup overhead"
+            ]
+          },
+          "snippet": "# Filter even numbers and square them in a single O(n) pass\nsquares = [x ** 2 for x in range(10) if x % 2 == 0]\n# Transform each string element using list comprehension\nnames = [\"alice\", \"bob\", \"charlie\"]\ncapitalized = [name.capitalize() for name in names]\n\nprint(squares, capitalized)"
+        },
+        {
+          "id": "lesson_2_3",
+          "title": "Dictionary Operations & Frequency Map",
+          "category": "Dictionaries",
+          "xp": 35,
+          "concept": {
+            "summary": "Hash maps provide O(1) average lookup and insertion, ideal for frequency counting.",
+            "key_takeaways": [
+              "dict.get(key, 0) avoids KeyError without extra branching",
+              "Building a frequency map takes O(n) time and O(k) unique keys space"
+            ]
+          },
+          "snippet": "# Use a hash map to count item frequencies in O(n) time\ncounts = {}\nitems = [\"apple\", \"banana\", \"apple\", \"orange\", \"banana\", \"apple\"]\n\nfor item in items:\n    # Safely fetch current count or default to 0, then increment\n    counts[item] = counts.get(item, 0) + 1\n\nfor fruit, qty in counts.items():\n    print(f\"{fruit}: {qty}\")"
+        }
+      ]
+    },
+    {
+      "id": "mod_searching_pointers",
+      "title": "Module 3: Two Pointers & Binary Search",
+      "description": "In-place array traversal and O(log n) search space reduction",
+      "icon": "🔍",
+      "lessons": [
+        {
+          "id": "lesson_3_1",
+          "title": "Type-Annotated Function & Guard Clauses",
+          "category": "Lists",
+          "xp": 30,
+          "concept": {
+            "summary": "Always handle empty input edge cases upfront using guard clauses before processing.",
+            "key_takeaways": [
+              "Guard clauses prevent ZeroDivisionError and IndexError",
+              "sum() and len() run in O(n) and O(1) time respectively"
+            ]
+          },
+          "snippet": "def calculate_average(values: list[float]) -> float:\n    # Guard clause: handle empty input edge case to avoid division by zero\n    if not values:\n        return 0.0\n    # Sum elements in O(n) time and divide by length in O(1) space\n    return sum(values) / len(values)"
+        },
+        {
+          "id": "lesson_3_2",
+          "title": "Two-Pointer Palindrome Check",
+          "category": "Lists",
+          "xp": 40,
+          "concept": {
+            "summary": "Converging pointers compare symmetric ends inward without allocating a reversed string.",
+            "key_takeaways": [
+              "Time Complexity: O(n) single pass",
+              "Space Complexity: O(1) extra pointers only"
+            ]
+          },
+          "snippet": "def is_palindrome(text: str) -> bool:\n    # Initialize two pointers at opposite ends of the sequence\n    left, right = 0, len(text) - 1\n    # Move pointers inward until they meet in the middle\n    while left < right:\n        # If characters mismatch, it cannot be a palindrome\n        if text[left] != text[right]:\n            return False\n        left += 1\n        right -= 1\n    # Time: O(n), Space: O(1)\n    return True"
+        },
+        {
+          "id": "lesson_3_3",
+          "title": "Binary Search Template",
+          "category": "Searching",
+          "xp": 45,
+          "concept": {
+            "summary": "Binary search halves a sorted search space on every iteration to locate a target in O(log n).",
+            "key_takeaways": [
+              "Requires a monotonic / sorted search space",
+              "Time Complexity: O(log n), Space Complexity: O(1)"
+            ]
+          },
+          "snippet": "def binary_search(nums: list[int], target: int) -> int:\n    # Define inclusive search boundaries\n    low, high = 0, len(nums) - 1\n    while low <= high:\n        # Find midpoint to split the search space in half\n        mid = (low + high) // 2\n        if nums[mid] == target:\n            return mid\n        elif nums[mid] < target:\n            # Target must be in the right half; discard left\n            low = mid + 1\n        else:\n            # Target must be in the left half; discard right\n            high = mid - 1\n    # Target not found; Time: O(log n), Space: O(1)\n    return -1"
+        }
+      ]
+    },
+    {
+      "id": "mod_stacks_queues",
+      "title": "Module 4: Stacks & Queues",
+      "description": "LIFO bracket matching, monotonic stacks, and FIFO collections.deque",
+      "icon": "📚",
+      "lessons": [
+        {
+          "id": "lesson_4_1",
+          "title": "Stack: Valid Parentheses (LIFO)",
+          "category": "Stacks",
+          "xp": 50,
+          "concept": {
+            "summary": "Use a LIFO stack to match the most recently opened bracket with the incoming closing bracket.",
+            "key_takeaways": [
+              "Python list .append() and .pop() give O(1) stack operations",
+              "Time Complexity: O(n), Space Complexity: O(n)"
+            ]
+          },
+          "snippet": "def is_valid_parentheses(s: str) -> bool:\n    # Use a list as a LIFO stack and map closing brackets to opening ones\n    stack = []\n    pairs = {\")\": \"(\", \"]\": \"[\", \"}\": \"{\"}\n    for char in s:\n        if char in pairs:\n            # Pop top element if stack isn't empty; check if it matches\n            if not stack or stack.pop() != pairs[char]:\n                return False\n        else:\n            # Push opening bracket onto the stack\n            stack.append(char)\n    # Valid only if all opened brackets were closed; Time: O(n), Space: O(n)\n    return len(stack) == 0"
+        },
+        {
+          "id": "lesson_4_2",
+          "title": "Monotonic Stack: Next Greater Element",
+          "category": "Stacks",
+          "xp": 60,
+          "concept": {
+            "summary": "A monotonic decreasing stack tracks unresolved indices until a larger value resolves them in O(n).",
+            "key_takeaways": [
+              "Each element is pushed and popped at most once -> O(n) total time",
+              "Store indices on the stack to compute distances or update results"
+            ]
+          },
+          "snippet": "def daily_temperatures(temps: list[int]) -> list[int]:\n    # Pre-fill result with 0s; stack stores indices of unresolved cooler days\n    res = [0] * len(temps)\n    stack = []\n    for i, temp in enumerate(temps):\n        # While current temp is warmer than the day at top of stack, resolve it\n        while stack and temps[stack[-1]] < temp:\n            prev_idx = stack.pop()\n            res[prev_idx] = i - prev_idx\n        stack.append(i)\n    # Each index is pushed/popped at most once -> Time: O(n), Space: O(n)\n    return res"
+        },
+        {
+          "id": "lesson_4_3",
+          "title": "Queue: FIFO Processing with deque",
+          "category": "Queues",
+          "xp": 50,
+          "concept": {
+            "summary": "Always use collections.deque for queues because list.pop(0) is O(n) whereas deque.popleft() is O(1).",
+            "key_takeaways": [
+              "deque is implemented as a doubly-linked list of blocks",
+              "append() and popleft() both run in O(1) time"
+            ]
+          },
+          "snippet": "from collections import deque\n\ndef process_tasks(tasks: list[str]) -> list[str]:\n    # Initialize a doubly-ended queue for O(1) popleft operations\n    queue = deque(tasks)\n    completed = []\n    while queue:\n        # Dequeue from the front in O(1) time (never use list.pop(0))\n        current = queue.popleft()\n        completed.append(current)\n    # Time: O(n), Space: O(n)\n    return completed"
+        }
+      ]
+    },
+    {
+      "id": "mod_trees",
+      "title": "Module 5: Binary Trees (DFS & BFS)",
+      "description": "Recursive depth-first traversals and level-order breadth-first search",
+      "icon": "🌳",
+      "lessons": [
+        {
+          "id": "lesson_5_1",
+          "title": "Tree DFS: Max Depth (Recursion)",
+          "category": "Trees",
+          "xp": 55,
+          "concept": {
+            "summary": "Post-order DFS computes subproblem answers for left and right subtrees before combining at the root.",
+            "key_takeaways": [
+              "Base case: an empty node (None) has depth 0",
+              "Time: O(n) visits every node; Space: O(h) recursion call stack"
+            ]
+          },
+          "snippet": "def max_depth(root) -> int:\n    # Base case: an empty subtree contributes 0 to depth\n    if not root:\n        return 0\n    # Recursively find max depth of left and right subtrees\n    left_depth = max_depth(root.left)\n    right_depth = max_depth(root.right)\n    # Combine subproblems: 1 for current node plus deeper child\n    # Time: O(n), Space: O(h) call stack\n    return 1 + max(left_depth, right_depth)"
+        },
+        {
+          "id": "lesson_5_2",
+          "title": "Tree BFS: Level-Order Traversal",
+          "category": "Trees",
+          "xp": 65,
+          "concept": {
+            "summary": "BFS uses a queue and snapshots len(queue) at each step to group nodes level by level.",
+            "key_takeaways": [
+              "Snapshot level_size before the inner loop so new children don't mix levels",
+              "Time: O(n), Space: O(w) where w is max tree width (up to n/2)"
+            ]
+          },
+          "snippet": "from collections import deque\n\ndef level_order(root) -> list[list[int]]:\n    if not root:\n        return []\n    result = []\n    queue = deque([root])\n    while queue:\n        # Snapshot current queue length to isolate nodes on this level\n        level_size = len(queue)\n        level_nodes = []\n        for _ in range(level_size):\n            node = queue.popleft()\n            level_nodes.append(node.val)\n            if node.left:\n                queue.append(node.left)\n            if node.right:\n                queue.append(node.right)\n        result.append(level_nodes)\n    # Time: O(n), Space: O(n)\n    return result"
+        },
+        {
+          "id": "lesson_5_3",
+          "title": "BST Validation (Range Bounds)",
+          "category": "Trees",
+          "xp": 65,
+          "concept": {
+            "summary": "Pass strict (low, high) value boundaries down the recursion to ensure all descendants obey BST rules.",
+            "key_takeaways": [
+              "Checking only node.left < node < node.right fails on deeper subtrees",
+              "Time: O(n), Space: O(h)"
+            ]
+          },
+          "snippet": "def is_valid_bst(root, low=float(\"-inf\"), high=float(\"inf\")) -> bool:\n    # Empty nodes satisfy the BST invariant\n    if not root:\n        return True\n    # Current node value must lie strictly within inherited bounds\n    if not (low < root.val < high):\n        return False\n    # Narrow upper bound for left child, narrow lower bound for right child\n    return (is_valid_bst(root.left, low, root.val) and\n            is_valid_bst(root.right, root.val, high))"
+        }
+      ]
+    },
+    {
+      "id": "mod_graphs",
+      "title": "Module 6: Graphs (Grid DFS & Adjacency BFS)",
+      "description": "Connected components, cycle prevention with visited sets, and shortest paths",
+      "icon": "🕸️",
+      "lessons": [
+        {
+          "id": "lesson_6_1",
+          "title": "Grid DFS: Number of Islands",
+          "category": "Graphs",
+          "xp": 70,
+          "concept": {
+            "summary": "Treat a 2D grid as an implicit graph and sink visited land cells to avoid infinite loops.",
+            "key_takeaways": [
+              "Always check row/col bounds before accessing grid[r][c]",
+              "Time: O(R * C), Space: O(R * C) worst-case recursion stack"
+            ]
+          },
+          "snippet": "def num_islands(grid: list[list[str]]) -> int:\n    if not grid:\n        return 0\n    rows, cols = len(grid), len(grid[0])\n    islands = 0\n\n    def dfs(r: int, c: int) -> None:\n        # Stop if out of bounds or cell is water/already visited\n        if r < 0 or r >= rows or c < 0 or c >= cols or grid[r][c] != \"1\":\n            return\n        # Mark land as visited by sinking it to '0'\n        grid[r][c] = \"0\"\n        dfs(r + 1, c)\n        dfs(r - 1, c)\n        dfs(r, c + 1)\n        dfs(r, c - 1)\n\n    for r in range(rows):\n        for c in range(cols):\n            if grid[r][c] == \"1\":\n                islands += 1\n                dfs(r, c)\n    # Time: O(R * C), Space: O(R * C)\n    return islands"
+        },
+        {
+          "id": "lesson_6_2",
+          "title": "Graph BFS: Shortest Path (Unweighted)",
+          "category": "Graphs",
+          "xp": 75,
+          "concept": {
+            "summary": "BFS guarantees the shortest path in an unweighted graph by exploring layer by layer.",
+            "key_takeaways": [
+              "Mark nodes as visited WHEN ENQUEUING to prevent duplicate queue entries",
+              "Time: O(V + E), Space: O(V)"
+            ]
+          },
+          "snippet": "from collections import deque\n\ndef shortest_path(graph: dict[int, list[int]], start: int, target: int) -> int:\n    # Queue stores (current_node, distance_from_start)\n    queue = deque([(start, 0)])\n    visited = {start}\n    while queue:\n        node, dist = queue.popleft()\n        if node == target:\n            return dist\n        for neighbor in graph.get(node, []):\n            if neighbor not in visited:\n                # Mark visited before pushing to avoid duplicate work\n                visited.add(neighbor)\n                queue.append((neighbor, dist + 1))\n    # Target unreachable; Time: O(V + E), Space: O(V)\n    return -1"
+        }
+      ]
+    },
+    {
+      "id": "mod_sorting",
+      "title": "Module 7: Sorting Algorithms & Custom Keys",
+      "description": "Merge Sort divide-and-conquer, Quick Sort, and Python Timsort keys",
+      "icon": "📊",
+      "lessons": [
+        {
+          "id": "lesson_7_1",
+          "title": "Merge Sort (Divide & Conquer)",
+          "category": "Sorting",
+          "xp": 70,
+          "concept": {
+            "summary": "Merge Sort recursively splits an array in half and merges two sorted halves in O(n log n) time.",
+            "key_takeaways": [
+              "Guaranteed O(n log n) worst-case time and stable sort",
+              "Requires O(n) auxiliary space for merging"
+            ]
+          },
+          "snippet": "def merge_sort(nums: list[int]) -> list[int]:\n    # Base case: arrays of length 0 or 1 are already sorted\n    if len(nums) <= 1:\n        return nums\n    mid = len(nums) // 2\n    left = merge_sort(nums[:mid])\n    right = merge_sort(nums[mid:])\n    return merge(left, right)\n\ndef merge(left: list[int], right: list[int]) -> list[int]:\n    merged = []\n    i = j = 0\n    # Compare heads of both sorted lists and append the smaller one\n    while i < len(left) and j < len(right):\n        if left[i] <= right[j]:\n            merged.append(left[i])\n            i += 1\n        else:\n            merged.append(right[j])\n            j += 1\n    # Append remaining elements; Time: O(n log n), Space: O(n)\n    merged.extend(left[i:])\n    merged.extend(right[j:])\n    return merged"
+        },
+        {
+          "id": "lesson_7_2",
+          "title": "Custom Key Sorting & Merge Intervals",
+          "category": "Sorting",
+          "xp": 65,
+          "concept": {
+            "summary": "Sorting intervals by start time aligns overlapping ranges contiguously for a single O(n) scan.",
+            "key_takeaways": [
+              "Python's .sort(key=...) uses Timsort in O(n log n) time",
+              "Compare current start against merged[-1][1] to detect overlap"
+            ]
+          },
+          "snippet": "def merge_intervals(intervals: list[list[int]]) -> list[list[int]]:\n    # Sort intervals by start time in O(n log n) so overlaps become adjacent\n    intervals.sort(key=lambda x: x[0])\n    merged = [intervals[0]]\n    for start, end in intervals[1:]:\n        last_end = merged[-1][1]\n        if start <= last_end:\n            # Overlap detected: extend the end of the previous interval\n            merged[-1][1] = max(last_end, end)\n        else:\n            merged.append([start, end])\n    # Time: O(n log n), Space: O(n)\n    return merged"
+        }
+      ]
+    },
+    {
+      "id": "mod_recursion",
+      "title": "Module 8: Recursion & Backtracking",
+      "description": "Base cases, memoization, and the choose-explore-unchoose backtracking pattern",
+      "icon": "🔄",
+      "lessons": [
+        {
+          "id": "lesson_8_1",
+          "title": "Memoized Recursion (Top-Down DP)",
+          "category": "Recursion",
+          "xp": 60,
+          "concept": {
+            "summary": "Caching overlapping subproblems turns exponential O(2^n) recursion into linear O(n) time.",
+            "key_takeaways": [
+              "Always define base cases first to terminate recursion",
+              "Time: O(n), Space: O(n) for memo table and call stack"
+            ]
+          },
+          "snippet": "def climb_stairs(n: int, memo: dict[int, int] = None) -> int:\n    if memo is None:\n        memo = {}\n    # Base cases: 1 way for 1 step, 2 ways for 2 steps\n    if n <= 2:\n        return n\n    # Return cached result if subproblem was already solved\n    if n in memo:\n        return memo[n]\n    # Recurrence: reach step n from (n - 1) or (n - 2)\n    memo[n] = climb_stairs(n - 1, memo) + climb_stairs(n - 2, memo)\n    # Time: O(n), Space: O(n)\n    return memo[n]"
+        },
+        {
+          "id": "lesson_8_2",
+          "title": "Backtracking: Subsets (Choose / Explore / Unchoose)",
+          "category": "Recursion",
+          "xp": 75,
+          "concept": {
+            "summary": "Backtracking builds candidate solutions incrementally and undoes choices to explore all branches.",
+            "key_takeaways": [
+              "Append a shallow copy path[:] when recording a valid state",
+              "Time: O(n * 2^n), Space: O(n) recursion depth"
+            ]
+          },
+          "snippet": "def subsets(nums: list[int]) -> list[list[int]]:\n    res = []\n    path = []\n\n    def backtrack(start: int) -> None:\n        # Record a shallow copy of the current subset at every decision node\n        res.append(path[:])\n        for i in range(start, len(nums)):\n            # 1. Choose: include nums[i]\n            path.append(nums[i])\n            # 2. Explore: recurse with next index\n            backtrack(i + 1)\n            # 3. Unchoose (backtrack): remove nums[i] before next iteration\n            path.pop()\n\n    backtrack(0)\n    # Time: O(n * 2^n), Space: O(n) call stack\n    return res"
+        }
+      ]
+    }
+  ]
+}

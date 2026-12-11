@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PyDuolearn — Python Syntax Muscle Memory</title>
+  <link rel="stylesheet" href="/src/style.css" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <script src="https://cdn.jsdelivr.net/pyodide/v0.26.0/full/pyodide.js"></script>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col font-sans selection:bg-emerald-500/30 selection:text-emerald-200">
+
+  <!-- Top Navigation / Gamification Bar -->
+  <header class="border-b border-slate-800 bg-slate-900/80 backdrop-blur sticky top-0 z-40 px-4 lg:px-8 py-3 flex items-center justify-between">
+    <div class="flex items-center gap-3">
+      <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-emerald-500 to-teal-400 flex items-center justify-center text-slate-950 font-black text-xl shadow-lg shadow-emerald-500/20">
+        🐍
+      </div>
+      <div>
+        <h1 class="font-bold text-lg leading-tight tracking-tight flex items-center gap-2">
+          PyDuolearn
+          <span class="text-xs px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/30 font-medium">Dance Mat Mode</span>
+        </h1>
+        <p class="text-xs text-slate-400">Strict keystroke muscle memory for Python</p>
+      </div>
+    </div>
+
+    <!-- Stats & Streaks Widget -->
+    <div class="flex items-center gap-4 sm:gap-6">
+      <!-- Streak -->
+      <div class="flex items-center gap-1.5 bg-slate-800/80 px-3 py-1.5 rounded-xl border border-slate-700/60 shadow-inner" title="Consecutive Practice Streak">
+        <span class="text-amber-500 text-lg">🔥</span>
+        <span id="streak-count" class="font-bold text-sm text-amber-300">0</span>
+        <span class="text-xs text-slate-400 hidden sm:inline">Days</span>
+      </div>
+
+      <!-- XP & Level -->
+      <div class="flex items-center gap-3 bg-slate-800/80 px-3.5 py-1.5 rounded-xl border border-slate-700/60 shadow-inner">
+        <div class="flex items-center gap-1.5">
+          <span class="text-yellow-400 text-base">⭐</span>
+          <span id="xp-count" class="font-bold text-sm text-yellow-300">0</span>
+          <span class="text-xs text-slate-400">XP</span>
+        </div>
+        <div class="h-4 w-px bg-slate-700"></div>
+        <div class="flex flex-col min-w-[70px]">
+          <div class="flex justify-between text-[11px] font-semibold text-slate-300">
+            <span id="level-label">Lvl 1</span>
+            <span id="level-percent" class="text-emerald-400">0%</span>
+          </div>
+          <div class="w-full bg-slate-900 rounded-full h-1.5 mt-0.5 overflow-hidden">
+            <div id="level-progress-bar" class="bg-gradient-to-r from-emerald-500 to-teal-400 h-1.5 rounded-full w-0 transition-all duration-500"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Action buttons -->
+      <button id="btn-custom-curriculum" class="p-2 text-slate-400 hover:text-white rounded-lg hover:bg-slate-800 transition" title="Upload Custom JSON Curriculum or Problem">
+        <i class="fa-solid fa-file-import text-base"></i>
+      </button>
+      <button id="btn-reset-progress" class="p-2 text-slate-400 hover:text-rose-400 rounded-lg hover:bg-slate-800 transition" title="Reset Local Progress">
+        <i class="fa-solid fa-arrow-rotate-left text-base"></i>
+      </button>
+    </div>
+  </header>
+
+  <!-- Main View Grid -->
+  <main class="flex-1 flex flex-col md:flex-row overflow-hidden">
+    
+    <!-- Sidebar: Curriculum & Problem Selector -->
+    <aside class="w-full md:w-80 lg:w-96 border-r border-slate-800 bg-slate-900/40 flex flex-col h-[40vh] md:h-auto shrink-0">
+      <!-- Tabs -->
+      <div class="flex border-b border-slate-800 bg-slate-900/90 text-sm font-medium">
+        <button id="tab-curriculum" class="flex-1 py-3 px-4 border-b-2 border-emerald-500 text-emerald-400 font-semibold flex items-center justify-center gap-2 transition">
+          <i class="fa-solid fa-graduation-cap"></i> Curriculum
+        </button>
+        <button id="tab-leetcode" class="flex-1 py-3 px-4 border-b-2 border-transparent text-slate-400 hover:text-slate-200 flex items-center justify-center gap-2 transition">
+          <i class="fa-solid fa-code"></i> LeetCode (<span id="leetcode-total">2,913</span>)
+        </button>
+      </div>
+
+      <!-- Search & Filters (Leetcode tab) -->
+      <div id="filter-bar" class="p-3 border-b border-slate-800 hidden flex-col gap-2.5 bg-slate-900/60">
+        <div class="relative">
+          <i class="fa-solid fa-magnifying-glass absolute left-3 top-2.5 text-xs text-slate-500"></i>
+          <input type="text" id="problem-search" placeholder="Search problems or tags..." class="w-full pl-8 pr-3 py-1.5 text-xs bg-slate-800 border border-slate-700 rounded-lg text-slate-200 focus:outline-none focus:border-emerald-500" />
+        </div>
+        
+        <!-- Curated Topic Dropdown & Toggle -->
+        <div class="flex items-center gap-2">
+          <select id="curated-topic-filter" class="flex-1 bg-slate-800 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-slate-200 focus:outline-none focus:border-emerald-500">
+            <option value="all">All Topics</option>
+            <option value="curated">⚡ Curated (80 with Explanations)</option>
+            <option value="Lists & Hash Maps">Lists & Hash Maps (12)</option>
+            <option value="Stacks">Stacks (9)</option>
+            <option value="Queues">Queues (8)</option>
+            <option value="Trees">Trees (12)</option>
+            <option value="Graphs">Graphs (10)</option>
+            <option value="Sorting">Sorting (9)</option>
+            <option value="Searching">Searching (9)</option>
+            <option value="Recursion">Recursion (10)</option>
+          </select>
+        </div>
+
+        <div class="flex gap-1.5 text-xs">
+          <button data-diff="all" class="diff-filter px-2 py-1 rounded bg-slate-800 text-slate-200 border border-slate-700 font-medium">All</button>
+          <button data-diff="Easy" class="diff-filter px-2 py-1 rounded bg-slate-800 text-emerald-400 border border-slate-700/60 hover:bg-slate-700">Easy</button>
+          <button data-diff="Medium" class="diff-filter px-2 py-1 rounded bg-slate-800 text-amber-400 border border-slate-700/60 hover:bg-slate-700">Med</button>
+          <button data-diff="Hard" class="diff-filter px-2 py-1 rounded bg-slate-800 text-rose-400 border border-slate-700/60 hover:bg-slate-700">Hard</button>
+        </div>
+      </div>
+
+      <!-- Item list list container -->
+      <div id="sidebar-list" class="flex-1 overflow-y-auto p-3 space-y-2">
+        <!-- Injected via JavaScript -->
+      </div>
+    </aside>
+
+    <!-- Typing Center Stage -->
+    <section class="flex-1 flex flex-col bg-slate-950 overflow-hidden">
+      <!-- Exercise Header -->
+      <div class="p-4 lg:px-8 border-b border-slate-800 bg-slate-900/20 flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <div class="flex items-center gap-2">
+            <span id="active-badge" class="px-2 py-0.5 rounded text-xs font-semibold bg-emerald-500/20 text-emerald-400 border border-emerald-500/30">
+              Syntax Lesson
+            </span>
+            <span id="active-topics" class="text-xs text-slate-400"></span>
+          </div>
+          <h2 id="active-title" class="text-xl font-bold text-slate-100 mt-1">Hello World & Variables</h2>
+        </div>
+
+        <!-- Mode Toggle & Reset Controls -->
+        <div class="flex items-center gap-4">
+          <!-- Guided vs Blind toggle -->
+          <label class="flex items-center gap-2 cursor-pointer text-xs font-medium text-slate-300">
+            <span>Guided</span>
+            <input type="checkbox" id="toggle-blind" class="sr-only peer" />
+            <div class="w-10 h-5 bg-slate-800 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-emerald-600 relative"></div>
+            <span>Blind</span>
+          </label>
+
+          <button id="btn-restart" class="text-xs px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 flex items-center gap-1.5 transition">
+            <i class="fa-solid fa-rotate-right"></i> Restart (Esc)
+          </button>
+        </div>
+      </div>
+
+      <!-- Performance Telemetry HUD -->
+      <div class="px-4 lg:px-8 py-2.5 bg-slate-900/40 border-b border-slate-800/80 flex items-center justify-between text-xs">
+        <div class="flex items-center gap-6">
+          <div class="flex items-center gap-1.5">
+            <span class="text-slate-400">Speed:</span>
+            <span id="hud-wpm" class="font-bold text-emerald-400 text-sm">0</span>
+            <span class="text-slate-500">WPM</span>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <span class="text-slate-400">Accuracy:</span>
+            <span id="hud-accuracy" class="font-bold text-teal-400 text-sm">100%</span>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <span class="text-slate-400">Typos:</span>
+            <span id="hud-errors" class="font-bold text-rose-400 text-sm">0</span>
+          </div>
+        </div>
+
+        <!-- Completion Progress -->
+        <div class="flex items-center gap-3">
+          <div class="w-28 bg-slate-800 h-2 rounded-full overflow-hidden">
+            <div id="hud-progress-bar" class="bg-emerald-500 h-full w-0 transition-all duration-150"></div>
+          </div>
+          <span id="hud-progress-text" class="text-slate-400 font-mono">0%</span>
+        </div>
+      </div>
+
+      <!-- Main Stage Split: Details (optional) & Interactive Typing Area -->
+      <div class="flex-1 flex flex-col lg:flex-row overflow-hidden">
+        
+        <!-- Left: Problem Description / Hints (Collapsible or visible) -->
+        <div id="problem-detail-pane" class="w-full lg:w-96 border-b lg:border-b-0 lg:border-r border-slate-800 p-5 overflow-y-auto space-y-4 text-sm text-slate-300 bg-slate-900/10">
+          
+          <!-- Interview Explanation & Complexity Card (Collapsible) -->
+          <div id="concept-panel" class="hidden rounded-xl border border-emerald-500/30 bg-emerald-950/20 shadow-lg shadow-emerald-950/30 overflow-hidden transition-all duration-200">
+            <!-- Header / Toggle Button -->
+            <button id="concept-toggle-btn" class="w-full px-3.5 py-2.5 flex items-center justify-between gap-2 text-left bg-emerald-900/20 hover:bg-emerald-900/30 border-b border-emerald-500/20 transition cursor-pointer">
+              <div class="flex items-center gap-2">
+                <span class="text-emerald-400 text-sm">💡</span>
+                <span class="text-xs font-bold uppercase tracking-wider text-emerald-300">Interview Explanation</span>
+              </div>
+              <div class="flex items-center gap-2">
+                <span id="concept-pattern-badge" class="hidden text-[10px] font-semibold px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30"></span>
+                <i id="concept-chevron" class="fa-solid fa-chevron-down text-emerald-400 text-xs transition-transform duration-200"></i>
+              </div>
+            </button>
+
+            <!-- Collapsible Body -->
+            <div id="concept-body" class="p-3.5 space-y-3">
+              <!-- Complexity Badges (LeetCode mode or when available) -->
+              <div id="concept-complexity-bar" class="hidden flex items-center gap-2">
+                <div id="concept-time-badge" class="hidden items-center gap-1.5 px-2 py-1 rounded-lg bg-slate-900/80 border border-slate-700/80 text-[11px] font-mono text-slate-300">
+                  <span class="text-slate-400 text-[10px] uppercase font-sans font-semibold">Time:</span>
+                  <span id="concept-time-val" class="text-emerald-400 font-bold">O(N)</span>
+                </div>
+                <div id="concept-space-badge" class="hidden items-center gap-1.5 px-2 py-1 rounded-lg bg-slate-900/80 border border-slate-700/80 text-[11px] font-mono text-slate-300">
+                  <span class="text-slate-400 text-[10px] uppercase font-sans font-semibold">Space:</span>
+                  <span id="concept-space-val" class="text-teal-400 font-bold">O(1)</span>
+                </div>
+              </div>
+
+              <!-- Summary / Intuition -->
+              <div>
+                <h4 class="text-[11px] font-semibold text-slate-400 uppercase tracking-wider mb-1">Core Intuition</h4>
+                <p id="concept-summary" class="text-xs text-slate-200 leading-relaxed"></p>
+              </div>
+
+              <!-- Key Takeaways -->
+              <div id="concept-takeaways-container" class="hidden pt-1 border-t border-emerald-500/15">
+                <h4 class="text-[11px] font-semibold text-slate-400 uppercase tracking-wider mb-1.5">Key Takeaways</h4>
+                <ul id="concept-takeaways-list" class="space-y-1.5 text-xs text-slate-300"></ul>
+              </div>
+            </div>
+          </div>
+
+          <div>
+            <h3 class="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-1">Description</h3>
+            <p id="problem-desc" class="text-slate-300 leading-relaxed text-xs">
+              Type the code snippet exactly. Strict Dance Mat typing ensures you hit the right key every time!
+            </p>
+          </div>
+
+          <div id="problem-constraints-container" class="hidden">
+            <h3 class="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-1">Constraints</h3>
+            <ul id="problem-constraints" class="list-disc list-inside space-y-1 text-xs text-slate-400 font-mono"></ul>
+          </div>
+
+          <div id="problem-hints-container" class="hidden">
+            <button id="btn-toggle-hint" class="text-xs text-amber-400 hover:text-amber-300 font-medium flex items-center gap-1">
+              <i class="fa-solid fa-lightbulb"></i> Show Hint
+            </button>
+            <div id="problem-hints-content" class="hidden mt-2 p-2.5 rounded bg-amber-950/20 border border-amber-800/40 text-xs text-amber-200"></div>
+          </div>
+        </div>
+
+        <!-- Right: The Dance Mat Typing Canvas -->
+        <div class="flex-1 flex flex-col p-6 overflow-y-auto bg-slate-950 relative">
+          <!-- Focus prompt overlay -->
+          <div id="focus-reminder" class="hidden absolute top-3 right-6 bg-slate-800/90 text-xs text-emerald-400 px-3 py-1.5 rounded-lg border border-emerald-500/30 shadow flex items-center gap-2 pointer-events-none">
+            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
+            Ready: Type key by key
+          </div>
+
+          <!-- The Code Canvas Box -->
+          <div class="w-full flex-1 rounded-2xl bg-slate-900/80 border border-slate-800/90 p-6 shadow-2xl relative flex flex-col">
+            <!-- Mac style window dots -->
+            <div class="flex items-center gap-2 pb-4 mb-4 border-b border-slate-800/80 text-xs text-slate-500 font-mono">
+              <div class="flex gap-1.5">
+                <span class="w-3 h-3 rounded-full bg-rose-500/80 inline-block"></span>
+                <span class="w-3 h-3 rounded-full bg-amber-500/80 inline-block"></span>
+                <span class="w-3 h-3 rounded-full bg-emerald-500/80 inline-block"></span>
+              </div>
+              <span class="ml-2 text-slate-400 font-sans font-medium" id="code-file-name">solution.py</span>
+              <span class="ml-auto text-[11px] text-slate-500">Strict Keystroke Engine Active</span>
+            </div>
+
+            <!-- Typing Engine Container -->
+            <div id="typing-container" class="flex-1 overflow-y-auto font-mono text-base tracking-wide leading-relaxed p-2 focus:outline-none min-h-[220px]">
+              <!-- Code injected by TypingEngine -->
+            </div>
+
+            <!-- Interactive Python Execution Console -->
+            <div id="console-drawer" class="mt-4 pt-3 border-t border-slate-800 flex flex-col rounded-xl bg-slate-950/80 border border-slate-800/80 overflow-hidden shadow-inner">
+              <div class="px-3 py-2 bg-slate-900/90 border-b border-slate-800/80 flex items-center justify-between text-xs font-mono">
+                <div class="flex items-center gap-2">
+                  <span class="text-emerald-400 font-bold flex items-center gap-1.5">
+                    <i class="fa-solid fa-terminal text-[11px]"></i> Python Terminal
+                  </span>
+                  <span id="pyodide-status" class="text-[10px] px-2 py-0.5 rounded-full bg-slate-800 text-slate-400 border border-slate-700/60 flex items-center gap-1">
+                    <span class="w-1.5 h-1.5 rounded-full bg-amber-400 inline-block animate-pulse"></span>
+                    Initializing runtime...
+                  </span>
+                </div>
+                <div class="flex items-center gap-2 font-sans">
+                  <button id="btn-run-code" disabled class="px-2.5 py-1 rounded bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-400 border border-emerald-500/40 text-[11px] font-semibold flex items-center gap-1.5 transition disabled:opacity-40 disabled:cursor-not-allowed">
+                    <i class="fa-solid fa-play text-[9px]"></i> Run Code
+                  </button>
+                  <button id="btn-clear-console" class="px-2 py-1 rounded hover:bg-slate-800 text-slate-400 hover:text-slate-200 text-[11px] transition" title="Clear console">
+                    <i class="fa-solid fa-trash-can text-[10px]"></i>
+                  </button>
+                </div>
+              </div>
+              <div id="console-output" class="p-3 font-mono text-xs leading-relaxed max-h-36 overflow-y-auto select-text text-slate-400 whitespace-pre-wrap">
+                <span class="text-slate-500 italic">Type and complete the code above to execute and inspect real output...</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Exercise Completed Modal / Trophy Card -->
+  <div id="completed-modal" class="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm hidden items-center justify-center p-4">
+    <div class="bg-slate-900 border border-slate-700/80 rounded-2xl max-w-md w-full p-6 text-center shadow-2xl space-y-5 animate-in fade-in zoom-in duration-200">
+      <div class="w-20 h-20 mx-auto rounded-full bg-emerald-500/20 text-emerald-400 border border-emerald-500/40 flex items-center justify-center text-4xl shadow-lg shadow-emerald-500/20">
+        🏆
+      </div>
+      <div>
+        <h3 class="text-2xl font-bold text-white">Lesson Completed!</h3>
+        <p class="text-sm text-slate-400 mt-1">Excellent syntax discipline! Keep building that muscle memory.</p>
+      </div>
+
+      <div class="grid grid-cols-3 gap-3 bg-slate-950/60 rounded-xl p-3 border border-slate-800">
+        <div>
+          <span class="text-xs text-slate-400 block">Speed</span>
+          <span id="modal-wpm" class="text-lg font-bold text-emerald-400">45</span>
+          <span class="text-[10px] text-slate-500 block">WPM</span>
+        </div>
+        <div>
+          <span class="text-xs text-slate-400 block">Accuracy</span>
+          <span id="modal-accuracy" class="text-lg font-bold text-teal-400">98%</span>
+          <span class="text-[10px] text-slate-500 block">Correct</span>
+        </div>
+        <div>
+          <span class="text-xs text-slate-400 block">Award</span>
+          <span id="modal-xp" class="text-lg font-bold text-yellow-400">+25</span>
+          <span class="text-[10px] text-slate-500 block">XP</span>
+        </div>
+      </div>
+
+      <div class="flex gap-3">
+        <button id="modal-btn-retry" class="flex-1 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-medium text-sm transition">
+          Practice Again
+        </button>
+        <button id="modal-btn-next" class="flex-1 py-2.5 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 text-slate-950 font-bold text-sm shadow-lg shadow-emerald-500/20 transition">
+          Next Challenge →
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Custom JSON Curriculum Import Modal -->
+  <div id="import-modal" class="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm hidden items-center justify-center p-4">
+    <div class="bg-slate-900 border border-slate-700/80 rounded-2xl max-w-lg w-full p-6 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-lg font-bold text-white flex items-center gap-2">
+          <i class="fa-solid fa-file-import text-emerald-400"></i> Import Custom Curriculum / Problem
+        </h3>
+        <button id="import-modal-close" class="text-slate-400 hover:text-white">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+      <p class="text-xs text-slate-400">
+        Paste a custom problem JSON file or curriculum JSON with modules/lessons to practice custom snippets.
+      </p>
+
+      <textarea id="import-json-input" rows="8" placeholder='{"title": "Custom Lesson", "code_snippets": {"python3": "def solve():\n    pass"}}' class="w-full bg-slate-950 border border-slate-800 rounded-xl p-3 font-mono text-xs text-slate-200 focus:outline-none focus:border-emerald-500"></textarea>
+
+      <div class="flex justify-end gap-3">
+        <button id="import-btn-cancel" class="px-4 py-2 rounded-xl bg-slate-800 text-slate-300 text-sm hover:bg-slate-700 transition">Cancel</button>
+        <button id="import-btn-load" class="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-sm transition">Load into Studio</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="/src/app.js"></script>
+</body>
+</html>

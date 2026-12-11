@@ -1,0 +1,14 @@
+# Dependencies
+node_modules/
+
+# Build output
+dist/
+
+# OS & editor files
+.DS_Store
+tempCodeRunnerFile.python
+.github/modernize/
+
+# Unused root dataset copies (the app serves from public/problems/)
+merged_problems.json
+/problems/

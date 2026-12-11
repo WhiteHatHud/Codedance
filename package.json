@@ -1,0 +1,16 @@
+{
+  "name": "pyduolearn",
+  "version": "1.0.0",
+  "type": "module",
+  "description": "Dance Mat Typing meets Duolingo for Python Syntax Mastery",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "^4.0.0",
+    "tailwindcss": "^4.0.0",
+    "vite": "^8.3.8"
+  }
+}
